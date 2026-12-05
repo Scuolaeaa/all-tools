@@ -1,0 +1,60 @@
+[package]
+name = "toolbox"
+version = "0.1.0"
+description = "Hepsi bir arada dönüştürme, indirme ve görsel araçları"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "toolbox_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+tokio = { version = "1", features = ["process", "io-util", "fs", "sync", "macros", "rt-multi-thread", "time"] }
+tokio-util = "0.7"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "http2"] }
+uuid = { version = "1", features = ["v4"] }
+regex = "1"
+which = "7"
+dirs = "6"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# Görsel işleme
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico", "tiff", "tga", "qoi", "pnm", "rayon"] }
+fast_image_resize = "5"
+jpeg-encoder = { version = "0.6", features = ["simd"] }
+webp = "0.3"
+ico = "0.4"
+rayon = "1"
+
+# Yapay zekâ ile arka plan kaldırma (ONNX Runtime)
+# CPU sürümü statik bağlanır: ek DLL gerekmez, tek .exe olarak dağıtılır
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "download-binaries"] }
+
+# Yardımcı araçlar
+qrcode = { version = "0.14", default-features = false }
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+blake3 = "1"
+hex = "0.4"
+
+[profile.dev.package."*"]
+# Bağımlılıklar geliştirme sırasında da optimize derlenir: görsel/AI işlemleri debug modda da hızlı kalır.
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
